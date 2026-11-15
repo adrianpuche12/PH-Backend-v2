@@ -70,7 +70,7 @@ public class AppUserService {
         // En Keycloak siempre usamos un email técnico único (username@dominio) para evitar
         // bloqueos por duplicado de email cuando varios usuarios comparten el mismo contacto.
         String kcEmail   = username + "@lospolloshermanos.hn";
-        String kcRole    = "ADMIN".equalsIgnoreCase(role) ? "admin" : "user";
+        String kcRole    = ("ADMIN".equalsIgnoreCase(role) || "SOCIO".equalsIgnoreCase(role) || "CONTADOR".equalsIgnoreCase(role)) ? "admin" : "user";
 
         String keycloakId;
         try {
