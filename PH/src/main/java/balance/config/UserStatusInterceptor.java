@@ -61,9 +61,10 @@ public class UserStatusInterceptor implements HandlerInterceptor {
         }
 
         String uri = request.getRequestURI();
+        String method = request.getMethod();
         List<String> userPermissions = user.getPermissions();
 
-        List<String> required = resolveRequiredPermissions(uri);
+        List<String> required = resolveRequiredPermissions(uri, method);
 
         // 2. Verificar permiso de sección (solo si el usuario tiene restricciones)
         // El usuario pasa si tiene AL MENOS UNO de los permisos aceptados para esa ruta.
@@ -99,7 +100,12 @@ public class UserStatusInterceptor implements HandlerInterceptor {
      *   TRANSACTIONS   – depósitos, operaciones, balance
      *   SALARY_PAYMENTS / SUPPLIER_PAYMENTS / CATALOG
      */
-    private List<String> resolveRequiredPermissions(String uri) {
+    private static final java.util.Set<String> WRITE_METHODS =
+        java.util.Set.of("POST", "PUT", "PATCH", "DELETE");
+
+    private List<String> resolveRequiredPermissions(String uri, String method) {
+        boolean isWrite = WRITE_METHODS.contains(method);
+
         // Historial de turnos/ventas: accesible con POS O SALES_HISTORY
         if (uri.matches(".*/stores/\\d+/shifts.*") ||
             uri.matches(".*/stores/\\d+/sales.*")) {
@@ -111,9 +117,11 @@ public class UserStatusInterceptor implements HandlerInterceptor {
             uri.startsWith("/api/forms/closing-deposits")) {
             return List.of("POS");
         }
-        // INVENTORY: stock del local — POS también puede leer stock (necesario para operar caja)
+        // INVENTORY: stock del local con distinción lectura/escritura
         if (uri.matches(".*/stores/\\d+/stock.*")) {
-            return List.of("POS", "INVENTORY");
+            return isWrite
+                ? List.of("POS", "INVENTORY", "INVENTORY_WRITE")
+                : List.of("POS", "INVENTORY", "INVENTORY_READ", "INVENTORY_WRITE");
         }
         // DASHBOARD
         if (uri.startsWith("/api/v2/dashboard")) {
