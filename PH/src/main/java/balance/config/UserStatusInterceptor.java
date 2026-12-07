@@ -106,10 +106,10 @@ public class UserStatusInterceptor implements HandlerInterceptor {
     private List<String> resolveRequiredPermissions(String uri, String method) {
         boolean isWrite = WRITE_METHODS.contains(method);
 
-        // Historial de turnos/ventas: accesible con POS O SALES_HISTORY
+        // Historial de turnos/ventas: lectura con POS o SALES_HISTORY, escritura solo con POS
         if (uri.matches(".*/stores/\\d+/shifts.*") ||
             uri.matches(".*/stores/\\d+/sales.*")) {
-            return List.of("POS", "SALES_HISTORY");
+            return isWrite ? List.of("POS") : List.of("POS", "SALES_HISTORY");
         }
         // POS: crear/cerrar turno y registrar venta (rutas genéricas sin storeId)
         if (uri.startsWith("/api/v2/shifts") ||
@@ -118,9 +118,10 @@ public class UserStatusInterceptor implements HandlerInterceptor {
             return List.of("POS");
         }
         // INVENTORY: stock del local con distinción lectura/escritura
+        // POS permite VER stock (para caja), pero NO modificarlo. Escritura requiere INVENTORY o INVENTORY_WRITE.
         if (uri.matches(".*/stores/\\d+/stock.*")) {
             return isWrite
-                ? List.of("POS", "INVENTORY", "INVENTORY_WRITE")
+                ? List.of("INVENTORY", "INVENTORY_WRITE")
                 : List.of("POS", "INVENTORY", "INVENTORY_READ", "INVENTORY_WRITE");
         }
         // DASHBOARD
@@ -153,6 +154,11 @@ public class UserStatusInterceptor implements HandlerInterceptor {
         if (uri.startsWith("/api/v2/products") ||
             uri.startsWith("/api/v2/categories")) {
             return List.of("CATALOG");
+        }
+        // USERS: sentinel ADMIN_ONLY — solo admins sin restricciones pueden listar/modificar usuarios
+        // EXCEPCIÓN: /by-username/ es la carga del perfil propio (todos la usan al hacer login)
+        if (uri.startsWith("/api/v2/users") && !uri.contains("/by-username/")) {
+            return List.of("ADMIN_ONLY");
         }
         return List.of();
     }
