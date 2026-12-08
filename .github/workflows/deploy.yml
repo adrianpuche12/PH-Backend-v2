@@ -88,14 +88,14 @@ jobs:
             exit 1
           fi
 
-          # Step 2: Disparar un nuevo deploy con la imagen actualizada
-          REDEPLOY_RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "https://backboard.railway.app/graphql/v2" \
+          # Step 2: Crear un nuevo deploy desde la imagen actualizada
+          DEPLOY_RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "https://backboard.railway.app/graphql/v2" \
             -H "Authorization: Bearer $RAILWAY_TOKEN" \
             -H "Content-Type: application/json" \
-            -d "{\"query\": \"mutation { serviceInstanceRedeploy(serviceId: \\\"$SERVICE_ID\\\", environmentId: \\\"$ENV_ID\\\") }\"}")
-          echo "Redeploy response: $REDEPLOY_RESPONSE"
-          if echo "$REDEPLOY_RESPONSE" | grep -q '"errors"'; then
-            echo "ERROR: Railway serviceInstanceRedeploy devolvió errores"
+            -d "{\"query\": \"mutation { deploymentCreate(serviceId: \\\"$SERVICE_ID\\\", environmentId: \\\"$ENV_ID\\\") { id status } }\"}")
+          echo "Deploy response: $DEPLOY_RESPONSE"
+          if echo "$DEPLOY_RESPONSE" | grep -q '"errors"'; then
+            echo "ERROR: Railway deploymentCreate devolvió errores"
             exit 1
           fi
           echo "Deploy a Railway completado exitosamente"
