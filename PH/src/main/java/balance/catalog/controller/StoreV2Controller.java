@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 import java.util.List;
 
 @RestController
@@ -19,13 +21,25 @@ public class StoreV2Controller {
     private StoreV2Service storeV2Service;
 
     @GetMapping
-    public ResponseEntity<List<StoreResponseDTO>> getAll() {
-        return ResponseEntity.ok(storeV2Service.findAll());
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<List<StoreResponseDTO>> getAll(HttpServletRequest request) {
+        List<StoreResponseDTO> stores = storeV2Service.findAll();
+        List<Long> accessible = (List<Long>) request.getAttribute("accessibleStoreIds");
+        if (accessible != null && !accessible.isEmpty()) {
+            stores = stores.stream().filter(s -> accessible.contains(s.getId())).toList();
+        }
+        return ResponseEntity.ok(stores);
     }
 
     @GetMapping("/active")
-    public ResponseEntity<List<StoreResponseDTO>> getActive() {
-        return ResponseEntity.ok(storeV2Service.findAllActive());
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<List<StoreResponseDTO>> getActive(HttpServletRequest request) {
+        List<StoreResponseDTO> stores = storeV2Service.findAllActive();
+        List<Long> accessible = (List<Long>) request.getAttribute("accessibleStoreIds");
+        if (accessible != null && !accessible.isEmpty()) {
+            stores = stores.stream().filter(s -> accessible.contains(s.getId())).toList();
+        }
+        return ResponseEntity.ok(stores);
     }
 
     @GetMapping("/{id}")

@@ -78,11 +78,29 @@ public class UserStatusInterceptor implements HandlerInterceptor {
         List<Long> accessibleStoreIds = user.getAccessibleStores().stream()
                 .map(s -> s.getId())
                 .toList();
+
+        // Si el usuario no tiene locales en user_store_access pero sí tiene un local principal
+        // (store_id), usar ese local principal. Aplica a CAJERO, ENCARGADO y cualquier usuario
+        // con store_id asignado. Los admins no tienen entrada en app_users y nunca llegan acá.
+        if (accessibleStoreIds.isEmpty() && user.getStore() != null) {
+            try {
+                accessibleStoreIds = List.of(user.getStore().getId());
+            } catch (Exception e) {
+                log.debug("No se pudo cargar local principal: {}", e.getMessage());
+            }
+        }
+
         if (!accessibleStoreIds.isEmpty() && !required.isEmpty()) {
             Long requestedStore = extractStoreId(request, uri);
             if (requestedStore != null && !accessibleStoreIds.contains(requestedStore)) {
                 return deny(response, "STORE_FORBIDDEN", "No tienes acceso a este local.");
             }
+        }
+
+        // 4. Publicar los storeIds accesibles como atributo de request
+        //    (los controllers los usan para filtrar sin confiar en el cliente)
+        if (!accessibleStoreIds.isEmpty()) {
+            request.setAttribute("accessibleStoreIds", accessibleStoreIds);
         }
 
         return true;
@@ -156,8 +174,10 @@ public class UserStatusInterceptor implements HandlerInterceptor {
             return List.of("CATALOG");
         }
         // USERS: sentinel ADMIN_ONLY — solo admins sin restricciones pueden listar/modificar usuarios
-        // EXCEPCIÓN: /by-username/ es la carga del perfil propio (todos la usan al hacer login)
-        if (uri.startsWith("/api/v2/users") && !uri.contains("/by-username/")) {
+        // EXCEPCIÓN: /by-username/ (perfil propio al hacer login) y /change-password (primer acceso)
+        if (uri.startsWith("/api/v2/users")
+                && !uri.contains("/by-username/")
+                && !uri.endsWith("/change-password")) {
             return List.of("ADMIN_ONLY");
         }
         return List.of();
