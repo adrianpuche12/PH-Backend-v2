@@ -76,8 +76,12 @@ jobs:
           mkdir -p ~/.ssh
           echo "$CONTABO_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@62.171.160.238 \
-            "cd /opt/humberto-v2/dev && docker-compose pull humberto-v2-backend-dev && docker-compose up -d --force-recreate humberto-v2-backend-dev"
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@62.171.160.238 "
+            docker rm -f humberto-v2-backend-dev 2>/dev/null || true
+            cd /opt/humberto-v2/dev
+            docker-compose pull humberto-v2-backend-dev
+            docker-compose up -d humberto-v2-backend-dev
+          "
           echo "Deploy DEV en Contabo completado."
 
       # PROD: Railway (conecta a Contabo PostgreSQL vía DB_URL configurada en Railway)
