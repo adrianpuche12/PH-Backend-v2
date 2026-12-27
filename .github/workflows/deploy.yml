@@ -43,13 +43,13 @@ jobs:
         id: env
         run: |
           if [ "${{ github.ref_name }}" = "main" ] || [ "${{ github.ref_name }}" = "master" ]; then
+            echo "AMBIENTE=prod" >> $GITHUB_OUTPUT
             echo "IMAGE_TAG=latest" >> $GITHUB_OUTPUT
             echo "RAILWAY_SERVICE_ID=${{ secrets.RAILWAY_SERVICE_ID_PROD }}" >> $GITHUB_OUTPUT
             echo "RAILWAY_ENVIRONMENT_ID=${{ secrets.RAILWAY_ENVIRONMENT_ID_PROD }}" >> $GITHUB_OUTPUT
           else
+            echo "AMBIENTE=dev" >> $GITHUB_OUTPUT
             echo "IMAGE_TAG=dev-latest" >> $GITHUB_OUTPUT
-            echo "RAILWAY_SERVICE_ID=${{ secrets.RAILWAY_SERVICE_ID_DEV }}" >> $GITHUB_OUTPUT
-            echo "RAILWAY_ENVIRONMENT_ID=${{ secrets.RAILWAY_ENVIRONMENT_ID_DEV }}" >> $GITHUB_OUTPUT
           fi
 
       - name: Login a Docker Hub
@@ -67,7 +67,26 @@ jobs:
             adrianpuche/humberto-v2-backend:${{ steps.env.outputs.IMAGE_TAG }}
             adrianpuche/humberto-v2-backend:${{ github.sha }}
 
-      - name: Deploy en Railway (actualizar imagen + redeploy)
+      # DEV: SSH a Contabo → docker-compose pull + up
+      - name: Deploy DEV en Contabo (SSH + docker-compose)
+        if: steps.env.outputs.AMBIENTE == 'dev'
+        env:
+          CONTABO_SSH_KEY: ${{ secrets.CONTABO_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$CONTABO_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@62.171.160.238 "
+            docker rm -f humberto-v2-backend-dev 2>/dev/null || true
+            cd /opt/humberto-v2/dev
+            docker-compose pull humberto-v2-backend-dev
+            docker-compose up -d humberto-v2-backend-dev
+          "
+          echo "Deploy DEV en Contabo completado."
+
+      # PROD: Railway (conecta a Contabo PostgreSQL vía DB_URL configurada en Railway)
+      - name: Deploy PROD en Railway
+        if: steps.env.outputs.AMBIENTE == 'prod'
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           SERVICE_ID: ${{ steps.env.outputs.RAILWAY_SERVICE_ID }}
@@ -75,9 +94,7 @@ jobs:
           IMAGE_TAG: ${{ github.sha }}
         run: |
           FULL_IMAGE="adrianpuche/humberto-v2-backend:$IMAGE_TAG"
-          echo "Updating Railway service source image to: $FULL_IMAGE"
-
-          # Step 1: Actualizar la imagen fuente del servicio en Railway
+          echo "Updating Railway PROD service image to: $FULL_IMAGE"
           UPDATE_RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "https://backboard.railway.app/graphql/v2" \
             -H "Authorization: Bearer $RAILWAY_TOKEN" \
             -H "Content-Type: application/json" \
@@ -87,5 +104,4 @@ jobs:
             echo "ERROR: Railway serviceInstanceUpdate devolvió errores"
             exit 1
           fi
-
-          echo "Deploy a Railway completado exitosamente (serviceInstanceUpdate dispara el deploy automáticamente)"
+          echo "Deploy PROD en Railway completado."
