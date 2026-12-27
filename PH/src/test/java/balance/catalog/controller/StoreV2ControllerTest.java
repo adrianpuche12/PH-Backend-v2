@@ -1,5 +1,6 @@
 package balance.catalog.controller;
 
+import balance.config.AuthenticatedControllerTestBase;
 import balance.catalog.dto.StoreRequestDTO;
 import balance.catalog.dto.StoreResponseDTO;
 import balance.catalog.service.StoreV2Service;
@@ -9,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.Map;
@@ -21,9 +21,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(StoreV2Controller.class)
-class StoreV2ControllerTest {
+class StoreV2ControllerTest extends AuthenticatedControllerTestBase {
 
-    @Autowired private MockMvc       mockMvc;
     @Autowired private ObjectMapper  objectMapper;
     @MockBean  private StoreV2Service service;
 

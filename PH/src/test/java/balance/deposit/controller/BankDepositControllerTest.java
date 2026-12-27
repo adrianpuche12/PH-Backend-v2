@@ -1,5 +1,6 @@
 package balance.deposit.controller;
 
+import balance.config.AuthenticatedControllerTestBase;
 import balance.config.GlobalExceptionHandler;
 import balance.deposit.dto.CreateDepositRequest;
 import balance.deposit.dto.DepositResponse;
@@ -8,14 +9,12 @@ import balance.deposit.service.BankDepositService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -27,9 +26,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(BankDepositController.class)
-class BankDepositControllerTest {
+class BankDepositControllerTest extends AuthenticatedControllerTestBase {
 
-    @Autowired private MockMvc mockMvc;
     @MockBean  private BankDepositService service;
 
     private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());

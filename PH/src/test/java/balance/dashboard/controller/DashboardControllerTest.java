@@ -1,5 +1,6 @@
 package balance.dashboard.controller;
 
+import balance.config.AuthenticatedControllerTestBase;
 import balance.dashboard.dto.DashboardDTO;
 import balance.dashboard.service.DashboardService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,9 +17,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(DashboardController.class)
-class DashboardControllerTest {
+class DashboardControllerTest extends AuthenticatedControllerTestBase {
 
-    @Autowired private MockMvc           mockMvc;
     @Autowired private ObjectMapper      objectMapper;
     @MockBean  private DashboardService  service;
 
