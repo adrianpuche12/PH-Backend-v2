@@ -36,7 +36,14 @@ public class UserStatusInterceptor implements HandlerInterceptor {
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
 
         String authHeader = request.getHeader("Authorization");
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) return true;
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            // Rutas que pueden funcionar sin token de app (flujo de primer acceso)
+            String uri = request.getRequestURI();
+            if (uri.contains("/by-username/") || uri.endsWith("/change-password")) {
+                return true;
+            }
+            return unauthorized(response);
+        }
 
         if (userRepository == null) return true;
 
@@ -48,7 +55,7 @@ public class UserStatusInterceptor implements HandlerInterceptor {
             userOpt = userRepository.findByKeycloakId(keycloakId);
         } catch (Exception e) {
             log.error("Error al verificar permisos de usuario keycloakId={}: {}", keycloakId, e.getMessage());
-            return true;  // fail-open: si la DB falla, no bloqueamos todo el sistema
+            return serviceUnavailable(response);
         }
         // Sin registro en DB → admin u otro rol sin restricciones → pasar
         if (userOpt.isEmpty()) return true;
@@ -200,6 +207,24 @@ public class UserStatusInterceptor implements HandlerInterceptor {
         response.setContentType("application/json;charset=UTF-8");
         response.getWriter().write(
             "{\"error\":\"" + error + "\",\"message\":\"" + message + "\"}"
+        );
+        return false;
+    }
+
+    private boolean unauthorized(HttpServletResponse response) throws Exception {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write(
+            "{\"error\":\"AUTHENTICATION_REQUIRED\",\"message\":\"Se requiere autenticación.\"}"
+        );
+        return false;
+    }
+
+    private boolean serviceUnavailable(HttpServletResponse response) throws Exception {
+        response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write(
+            "{\"error\":\"SERVICE_UNAVAILABLE\",\"message\":\"Error al verificar permisos. Intenta de nuevo.\"}"
         );
         return false;
     }

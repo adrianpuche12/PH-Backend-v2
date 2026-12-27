@@ -1,5 +1,6 @@
 package balance.sales.controller;
 
+import balance.config.AuthenticatedControllerTestBase;
 import balance.sales.dto.ShiftResponseDTO;
 import balance.sales.service.ShiftService;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -8,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.Map;
@@ -21,9 +21,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ShiftController.class)
-class ShiftControllerTest {
+class ShiftControllerTest extends AuthenticatedControllerTestBase {
 
-    @Autowired private MockMvc mockMvc;
     @Autowired private ObjectMapper objectMapper;
 
     @MockBean private ShiftService shiftService;
