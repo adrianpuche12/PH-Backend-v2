@@ -1,9 +1,11 @@
 package balance.sales.controller;
 
+import balance.config.JwtUtils;
 import balance.sales.dto.*;
 import balance.sales.dto.ShiftExpenseRequestDTO;
 import balance.sales.dto.ShiftExpenseResponseDTO;
 import balance.sales.service.SalesService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -52,8 +54,13 @@ public class SalesController {
     // Editar venta (solo permitido si el turno sigue abierto y el username coincide con el dueño)
     @PutMapping("/sales/{saleId}")
     public ResponseEntity<?> updateSale(@PathVariable Long saleId,
-                                         @Valid @RequestBody SaleRequestDTO request) {
+                                         @Valid @RequestBody SaleRequestDTO request,
+                                         HttpServletRequest httpRequest) {
         try {
+            String usernameFromJwt = JwtUtils.extractUsername(httpRequest);
+            if (usernameFromJwt != null) {
+                request.setUsername(usernameFromJwt);
+            }
             return ResponseEntity.ok(salesService.updateSale(saleId, request));
         } catch (IllegalArgumentException | IllegalStateException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
@@ -161,9 +168,13 @@ public class SalesController {
     // Confirmar cierre de turno (integra con sistema V1)
     @PostMapping("/shifts/{shiftId}/closing")
     public ResponseEntity<?> closeShift(@PathVariable Long shiftId,
-                                         @RequestBody Map<String, Object> body) {
+                                         @RequestBody Map<String, Object> body,
+                                         HttpServletRequest httpRequest) {
         try {
-            String username = body.getOrDefault("username", "unknown").toString();
+            String usernameFromJwt = JwtUtils.extractUsername(httpRequest);
+            String username = usernameFromJwt != null
+                    ? usernameFromJwt
+                    : body.getOrDefault("username", "unknown").toString();
             BigDecimal declaredCash = null;
             if (body.get("declaredCashAmount") != null) {
                 declaredCash = new java.math.BigDecimal(body.get("declaredCashAmount").toString());

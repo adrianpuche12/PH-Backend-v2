@@ -1,5 +1,6 @@
 package balance.catalog.controller;
 
+import balance.config.AuthenticatedControllerTestBase;
 import balance.catalog.dto.ProductRequestDTO;
 import balance.catalog.dto.ProductResponseDTO;
 import balance.catalog.repository.ProductRecipeRepository;
@@ -12,7 +13,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -24,9 +24,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ProductController.class)
-class ProductControllerTest {
+class ProductControllerTest extends AuthenticatedControllerTestBase {
 
-    @Autowired private MockMvc                  mockMvc;
     @Autowired private ObjectMapper             objectMapper;
     @MockBean  private ProductService           service;
     @MockBean  private ProductRecipeRepository  recipeRepository;
