@@ -17,10 +17,41 @@ public class TransactionController {
     @Autowired
     private TransactionService transactionService;
 
-    @GetMapping
-    public ResponseEntity<List<Transaction>> getAll() {
-        return ResponseEntity.ok(transactionService.findAll());
-    }
+//    @GetMapping
+//    public ResponseEntity<List<Transaction>> getAll() {
+//        return ResponseEntity.ok(transactionService.findAll());
+//    }
+//
+//    @GetMapping("/{id}")
+//    public ResponseEntity<Transaction> getById(@PathVariable Long id) {
+//        return transactionService.findById(id)
+//                .map(ResponseEntity::ok)
+//                .orElse(ResponseEntity.notFound().build());
+//    }
+//
+//    @PostMapping
+//    public ResponseEntity<Transaction> create(@RequestBody Transaction transaction) {
+//        return ResponseEntity.ok(transactionService.save(transaction));
+//    }
+//
+//    @PutMapping("/{id}")
+//    public ResponseEntity<Transaction> update(@PathVariable Long id, @RequestBody Transaction updated) {
+//        return transactionService.findById(id)
+//                .map(existing -> {
+//                    updated.setId(id);
+//                    return ResponseEntity.ok(transactionService.save(updated));
+//                })
+//                .orElse(ResponseEntity.notFound().build());
+//    }
+//
+//    @DeleteMapping("/{id}")
+//    public ResponseEntity<Void> delete(@PathVariable Long id) {
+//        transactionService.deleteById(id);
+//        return ResponseEntity.noContent().build();
+//    }
+
+    //PRUEBA ACTUALIZACION SERVIDOR
+    //OTRO COMENTARIO
 
     @GetMapping("/store/{storeId}")
     public ResponseEntity<List<Transaction>> getByStoreId(
