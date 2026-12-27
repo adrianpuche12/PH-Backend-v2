@@ -1,7 +1,8 @@
 # Estado actual del sistema — Post Go-Live
 
 > **Fecha go-live PROD:** 04-Jun-2026  
-> **Última actualización:** 05-Jun-2026
+> **Última actualización:** 27-Dic-2026
+> **⚠️ INFRA CAMBIADA 27-Dic-2026:** Railway ABANDONADO (trial vencido). PROD ahora en Contabo 62.171.160.238:8100. Ver `16-infraestructura-ambientes.md`.
 
 ---
 
@@ -72,8 +73,8 @@
 - POS mobile: barra flotante carrito, header colapsable
 - Flag depositado/pendiente en operaciones
 - Fix filtro fechas historial ventas (Hibernate 6)
-- Mensaje de espera en login para cold starts Railway
-- Keepalive workflow (pinga Railway cada 10 min)
+- ~~Mensaje de espera en login para cold starts Railway~~ (Railway ELIMINADO)
+- ~~Keepalive workflow~~ (ya no necesario — Contabo no tiene cold starts)
 
 ### v2.1 — Jun 2026
 - 9 tareas demo cliente completadas
@@ -84,8 +85,17 @@
 - 314 tests en CI (cobertura ~85%)
 - Auditoría backend: 8 issues críticos corregidos
 
+### v2.3 — Dic 2026
+- Migración PROD de Railway → Contabo (27-Dic-2026, zero downtime)
+- SSL Let's Encrypt para api.lospolloshermanos.org
+- CI/CD actualizado: deploy PROD por SSH a Contabo
+- NeonDB ABANDONADO → PostgreSQL 100% en Contabo
+- Fraccionado de stock (fabricated stock decimal)
+- Labels bajo íconos en UsersScreen y StoresScreen
+- Sprint permisos granulares INVENTORY_READ/WRITE
+
 ### v2.0 — May 2026
-- Sistema completo en producción (Railway + Vercel)
+- Sistema completo en producción (Contabo + Vercel)
 - POS, Inventario, Dashboard, Usuarios implementados
 - Auth con Keycloak (keycloak.belopia.app)
 - Cloudflare R2 para comprobantes

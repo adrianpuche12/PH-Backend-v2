@@ -22,7 +22,7 @@ El cambio más profundo y crítico. Hoy la app está hardcodeada para un solo cl
 - Todos los queries deben filtrar por `tenant_id` — sin excepción
 - Keycloak: un realm por tenant O un realm compartido con claim de tenant en el token
 - R2: un bucket por tenant O prefijo de carpeta por tenant (ya tenemos la base)
-- NeonDB: evaluar si un schema por tenant o una DB por tenant según volumen
+- PostgreSQL (Contabo): evaluar si un schema por tenant o una DB por tenant según volumen
 
 ### Riesgo si no se hace bien
 Un bug de aislamiento puede hacer que un cliente vea datos de otro. Es el error
@@ -207,7 +207,7 @@ Un SaaS que maneja dinero y datos de clientes necesita un nivel de seguridad may
 - HTTPS obligatorio en todos los ambientes (certificado SSL en servidor)
 - Rate limiting en APIs
 - Logs de auditoría (quién hizo qué, cuándo, desde dónde)
-- Backup automático de DB (NeonDB ya lo tiene, verificar retención)
+- Backup automático de DB (PostgreSQL en Contabo — configurar pg_dump periódico)
 - Política de contraseñas fuerte por tenant
 - 2FA opcional para admins
 - Penetration testing básico antes del lanzamiento

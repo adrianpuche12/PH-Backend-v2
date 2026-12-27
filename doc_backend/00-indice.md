@@ -23,7 +23,7 @@ Esta documentacion no modifica funcionalidades del backend. Solo describe el est
 | `13-decisiones-pendientes-cliente.md` | Preguntas que deben validarse con el cliente antes de cerrar diseno. |
 | `14-flujo-trabajo-claude-codex-obsidian.md` | Flujo de trabajo recomendado entre Obsidian, Claude Code y Codex. |
 | `15-guia-operativa-claude-code-codex.md` | Guia operativa detallada para Claude Code y Codex: prompts, ramas, revisión. |
-| `16-infraestructura-ambientes.md` | Servidor, puertos, NeonDB, Keycloak, R2, Docker, CI/CD — los tres ambientes (local, DEV, PROD). |
+| `16-infraestructura-ambientes.md` | **[ACTUALIZADO 27-Dic-2026]** Contabo SSH, Docker PROD/DEV, PostgreSQL, Keycloak, R2, CI/CD — los tres ambientes. Railway y NeonDB ABANDONADOS. |
 | `17-roadmap-saas.md` | Que se necesita para convertir el sistema en un SaaS vendible — multi-tenant, SAR, mobile nativo, billing, 9 modulos con estimaciones. |
 | `18-modulo-depositos-bancarios.md` | Diseno completo del modulo de depositos bancarios — metodo de pago, cierres, reconciliacion efectivo vs tarjeta. |
 | `19-estado-actual-post-golive.md` | **Estado actual (Jun 2026)** — funcionalidades en PROD, pendientes, changelog v2.0→v2.2, credenciales admin cliente. |
