@@ -156,9 +156,12 @@ public class UserStatusInterceptor implements HandlerInterceptor {
         // TRANSACTIONS
         if (uri.startsWith("/api/transactions") ||
             uri.startsWith("/transactions") ||
-            uri.startsWith("/api/v2/deposits") ||
             uri.startsWith("/api/operations")) {
             return List.of("TRANSACTIONS");
+        }
+        // DEPOSITS: POS (cajero registra depósito tras cierre) o TRANSACTIONS (admin/contador)
+        if (uri.startsWith("/api/v2/deposits")) {
+            return List.of("POS", "TRANSACTIONS");
         }
         // SALARY_PAYMENTS
         if (uri.startsWith("/api/salary-payments") ||
